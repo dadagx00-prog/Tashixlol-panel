@@ -7,15 +7,24 @@
 <style>
   :root { --bg:#0b0d12; --panel:#12161f; --line:#1e2432; --txt:#e6e8ee; --mut:#8a93a6; --acc:#6c5ce7; --ok:#2ecc71; --err:#e74c3c; }
   * { box-sizing:border-box; }
+<<<<<<< HEAD
   body { margin:0; background:var(--bg); color:var(--txt); font:14px/1.45 system-ui,sans-serif; padding:16px; }
   h1 { font-size:18px; margin:0 0 12px; }
   .row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
   input, button { font:inherit; color:inherit; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:9px 12px; }
   input { flex:1; min-width:120px; }
+=======
+  body { margin:0; background:var(--bg); color:var(--txt); font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; padding:16px; }
+  h1 { font-size:18px; margin:0 0 12px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  input, button { font:inherit; color:inherit; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:9px 12px; }
+  input { flex:1; min-width:140px; }
+>>>>>>> 08d8404 (tashixlol panel v1)
   button { cursor:pointer; background:var(--acc); border-color:var(--acc); color:#fff; }
   button.ghost { background:transparent; color:var(--txt); border-color:var(--line); }
   button.danger { background:transparent; border-color:var(--err); color:var(--err); }
   .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
+<<<<<<< HEAD
   table { width:100%; border-collapse:collapse; font-size:12px; }
   th, td { text-align:left; padding:7px 5px; border-bottom:1px solid var(--line); }
   th { color:var(--mut); }
@@ -27,10 +36,25 @@
   .tabs { display:flex; gap:6px; margin-bottom:12px; }
   .tabs button { background:transparent; color:var(--mut); border-color:var(--line); }
   .tabs button.active { background:var(--acc); color:#fff; border-color:var(--acc); }
+=======
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); }
+  th { color:var(--mut); }
+  .pill { display:inline-block; padding:2px 8px; border-radius:99px; font-size:11px; border:1px solid var(--line); }
+  .pill.ok { color:var(--ok); border-color:var(--ok); }
+  .pill.err { color:var(--err); border-color:var(--err); }
+  .muted { color:var(--mut); }
+  .key-box { font-family:ui-monospace,Menlo,monospace; background:#0a0c11; border:1px dashed var(--line); border-radius:8px; padding:10px; word-break:break-all; margin-top:8px; }
+  .tabs { display:flex; gap:6px; margin-bottom:12px; }
+  .tabs button { background:transparent; color:var(--mut); border-color:var(--line); }
+  .tabs button.active { background:var(--acc); color:#fff; border-color:var(--acc); }
+  .small { font-size:12px; }
+>>>>>>> 08d8404 (tashixlol panel v1)
 </style>
 </head>
 <body>
 <div id="app"></div>
+<<<<<<< HEAD
 <script>
 const app = document.getElementById('app');
 let tab = 'keys';
@@ -44,11 +68,26 @@ async function api(path, opts={}) {
   const res = await fetch('/tashixlol/api/v1/admin' + path, {
     ...opts,
     headers: { 'Authorization': 'Bearer ' + getPass(), 'Content-Type': 'application/json', ...(opts.headers || {}) }
+=======
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script>
+const { useState, useEffect, useCallback } = React;
+function authHeaders() {
+  const p = localStorage.getItem('tashixlol_admin_pass') || '';
+  return { 'Authorization': 'Bearer ' + p, 'Content-Type': 'application/json' };
+}
+async function api(path, opts={}) {
+  const res = await fetch('/tashixlol/api/v1/admin' + path, {
+    ...opts,
+    headers: { ...authHeaders(), ...(opts.headers || {}) },
+>>>>>>> 08d8404 (tashixlol panel v1)
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || ('http_' + res.status));
   return data;
 }
+<<<<<<< HEAD
 
 function renderLogin() {
   app.innerHTML = `
@@ -168,6 +207,122 @@ window.act = async p => { try { await api(p, { method:'POST' }); loadKeys(); } c
 window.delKey = async id => { if (confirm('delete?')) { try { await api('/keys/'+id, { method:'DELETE' }); loadKeys(); } catch(e){ alert(e.message); } } };
 
 if (getPass()) renderApp(); else renderLogin();
+=======
+function Login({ onLogin }) {
+  const [pw, setPw] = useState('');
+  const submit = async () => {
+    try {
+      const r = await fetch('/tashixlol/api/v1/admin/keys', { headers: { 'Authorization': 'Bearer ' + pw } });
+      if (r.status === 401) throw new Error('wrong password');
+      localStorage.setItem('tashixlol_admin_pass', pw);
+      onLogin();
+    } catch (e) { alert(e.message); }
+  };
+  return (
+    <div className="card" style={{maxWidth:420, margin:'60px auto'}}>
+      <h1>tashixlol panel</h1>
+      <div className="row">
+        <input type="password" placeholder="admin password" value={pw} onChange={e=>setPw(e.target.value)} onKeyDown={e=>e.key==='Enter'&&submit()} />
+        <button onClick={submit}>login</button>
+      </div>
+    </div>
+  );
+}
+function KeysTab() {
+  const [keys, setKeys] = useState([]);
+  const [label, setLabel] = useState('');
+  const [days, setDays] = useState(30);
+  const [newKey, setNewKey] = useState('');
+  const [err, setErr] = useState('');
+  const load = useCallback(async () => {
+    try { const d = await api('/keys'); setKeys(d.keys || []); }
+    catch (e) { setErr(e.message); }
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  const create = async () => {
+    try {
+      const d = await api('/keys', { method:'POST', body: JSON.stringify({ label, days: Number(days) }) });
+      setNewKey(d.key); setLabel(''); load();
+    } catch (e) { setErr(e.message); }
+  };
+  const act = async (path, opts) => { try { await api(path, opts); load(); } catch(e){ alert(e.message); } };
+  return (
+    <>
+      <div className="card">
+        <div className="row">
+          <input placeholder="label" value={label} onChange={e=>setLabel(e.target.value)} />
+          <input type="number" value={days} onChange={e=>setDays(e.target.value)} style={{maxWidth:90}} />
+          <button onClick={create}>generate key</button>
+          <button className="ghost" onClick={load}>refresh</button>
+        </div>
+        {newKey && <div><div className="muted small">new key:</div><div className="key-box">{newKey}</div></div>}
+        {err && <div className="pill err">{err}</div>}
+      </div>
+      <div className="card" style={{overflowX:'auto'}}>
+        <table>
+          <thead><tr><th>id</th><th>key</th><th>label</th><th>hwid</th><th>status</th><th></th></tr></thead>
+          <tbody>
+            {keys.map(k => (
+              <tr key={k.id}>
+                <td>{k.id}</td>
+                <td className="small">{k.key_prefix}-…</td>
+                <td>{k.label || '—'}</td>
+                <td className="small">{k.hwid ? k.hwid.slice(0,12)+'…' : 'unbound'}</td>
+                <td>{k.banned ? <span className="pill err">banned</span> : <span className="pill ok">active</span>}</td>
+                <td>
+                  {k.banned
+                    ? <button className="ghost" onClick={()=>act(`/keys/${k.id}/unban`, {method:'POST'})}>unban</button>
+                    : <button className="danger" onClick={()=>act(`/keys/${k.id}/ban`, {method:'POST'})}>ban</button>}
+                  <button className="ghost" onClick={()=>act(`/keys/${k.id}/reset-hwid`, {method:'POST'})}>reset</button>
+                  <button className="danger" onClick={()=>{ if(confirm('delete?')) act(`/keys/${k.id}`, {method:'DELETE'}); }}>del</button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+function SessionsTab() {
+  const [sessions, setSessions] = useState([]);
+  useEffect(() => { api('/sessions').then(d=>setSessions(d.sessions||[])).catch(()=>{}); }, []);
+  return (
+    <div className="card" style={{overflowX:'auto'}}>
+      <table>
+        <thead><tr><th>key</th><th>hwid</th><th>ip</th><th>last beat</th></tr></thead>
+        <tbody>
+          {sessions.map(s => (
+            <tr key={s.id}>
+              <td>{s.key_id}</td>
+              <td className="small">{s.hwid.slice(0,16)}…</td>
+              <td className="small">{s.ip}</td>
+              <td className="small">{new Date(s.last_beat_at).toLocaleString()}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+function App() {
+  const [authed, setAuthed] = useState(!!localStorage.getItem('tashixlol_admin_pass'));
+  const [tab, setTab] = useState('keys');
+  if (!authed) return <Login onLogin={()=>setAuthed(true)} />;
+  return (
+    <>
+      <h1>tashixlol panel</h1>
+      <div className="tabs">
+        <button className={tab==='keys'?'active':''} onClick={()=>setTab('keys')}>keys</button>
+        <button className={tab==='sessions'?'active':''} onClick={()=>setTab('sessions')}>sessions</button>
+        <button className="ghost" style={{marginLeft:'auto'}} onClick={()=>{ localStorage.removeItem('tashixlol_admin_pass'); location.reload(); }}>logout</button>
+      </div>
+      {tab==='keys' ? <KeysTab/> : <SessionsTab/>}
+    </>
+  );
+}
+ReactDOM.createRoot(document.getElementById('app')).render(<App/>);
+>>>>>>> 08d8404 (tashixlol panel v1)
 </script>
 </body>
 </html>

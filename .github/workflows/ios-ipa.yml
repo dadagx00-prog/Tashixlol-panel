@@ -8,6 +8,8 @@ on:
 jobs:
   build:
     runs-on: macos-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout
@@ -47,3 +49,10 @@ jobs:
         with:
           name: TashiMenu-unsigned-ipa
           path: ios/TashiMenu/TashiMenu-unsigned.ipa
+
+      - name: Publish to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: TashiMenu build ${{ github.run_number }}
+          files: ios/TashiMenu/TashiMenu-unsigned.ipa

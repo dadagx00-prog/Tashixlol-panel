@@ -5,8 +5,8 @@
     "version": "1.0",
     "bundle_id": "com.tashixlol.menu",
     "filename": "",
-    "download_url": "https://REPLACE-WITH-YOUR-IPA-LINK/tashixlol-1.0.ipa",
-    "size_bytes": 12345678,
+    "download_url": "https://raw.githubusercontent.com/dadagx00-prog/Tashixlol-panel/main/tashixlol-1.0.ipa",
+    "size_bytes": 13,
     "features": ["esp", "misc", "aimbot", "headshot"],
     "updated_at": "2026-12-28T00:00:00Z"
   }

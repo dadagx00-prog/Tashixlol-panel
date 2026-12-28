@@ -7,36 +7,15 @@
 <style>
   :root { --bg:#0b0d12; --panel:#12161f; --line:#1e2432; --txt:#e6e8ee; --mut:#8a93a6; --acc:#6c5ce7; --ok:#2ecc71; --err:#e74c3c; }
   * { box-sizing:border-box; }
-<<<<<<< HEAD
-  body { margin:0; background:var(--bg); color:var(--txt); font:14px/1.45 system-ui,sans-serif; padding:16px; }
-  h1 { font-size:18px; margin:0 0 12px; }
-  .row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
-  input, button { font:inherit; color:inherit; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:9px 12px; }
-  input { flex:1; min-width:120px; }
-=======
   body { margin:0; background:var(--bg); color:var(--txt); font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; padding:16px; }
   h1 { font-size:18px; margin:0 0 12px; }
   .row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
   input, button { font:inherit; color:inherit; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:9px 12px; }
   input { flex:1; min-width:140px; }
->>>>>>> 08d8404 (tashixlol panel v1)
   button { cursor:pointer; background:var(--acc); border-color:var(--acc); color:#fff; }
   button.ghost { background:transparent; color:var(--txt); border-color:var(--line); }
   button.danger { background:transparent; border-color:var(--err); color:var(--err); }
   .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
-<<<<<<< HEAD
-  table { width:100%; border-collapse:collapse; font-size:12px; }
-  th, td { text-align:left; padding:7px 5px; border-bottom:1px solid var(--line); }
-  th { color:var(--mut); }
-  .pill { display:inline-block; padding:2px 7px; border-radius:99px; font-size:11px; border:1px solid var(--line); }
-  .pill.ok { color:var(--ok); border-color:var(--ok); }
-  .pill.err { color:var(--err); border-color:var(--err); }
-  .muted { color:var(--mut); }
-  .key-box { font-family:monospace; background:#0a0c11; border:1px dashed var(--line); border-radius:8px; padding:10px; word-break:break-all; margin-top:8px; }
-  .tabs { display:flex; gap:6px; margin-bottom:12px; }
-  .tabs button { background:transparent; color:var(--mut); border-color:var(--line); }
-  .tabs button.active { background:var(--acc); color:#fff; border-color:var(--acc); }
-=======
   table { width:100%; border-collapse:collapse; font-size:13px; }
   th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); }
   th { color:var(--mut); }
@@ -49,26 +28,10 @@
   .tabs button { background:transparent; color:var(--mut); border-color:var(--line); }
   .tabs button.active { background:var(--acc); color:#fff; border-color:var(--acc); }
   .small { font-size:12px; }
->>>>>>> 08d8404 (tashixlol panel v1)
 </style>
 </head>
 <body>
 <div id="app"></div>
-<<<<<<< HEAD
-<script>
-const app = document.getElementById('app');
-let tab = 'keys';
-let newKey = '';
-let keys = [];
-let sessions = [];
-
-function getPass() { return localStorage.getItem('tashixlol_admin_pass') || ''; }
-
-async function api(path, opts={}) {
-  const res = await fetch('/tashixlol/api/v1/admin' + path, {
-    ...opts,
-    headers: { 'Authorization': 'Bearer ' + getPass(), 'Content-Type': 'application/json', ...(opts.headers || {}) }
-=======
 <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
 <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
 <script>
@@ -81,133 +44,11 @@ async function api(path, opts={}) {
   const res = await fetch('/tashixlol/api/v1/admin' + path, {
     ...opts,
     headers: { ...authHeaders(), ...(opts.headers || {}) },
->>>>>>> 08d8404 (tashixlol panel v1)
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || ('http_' + res.status));
   return data;
 }
-<<<<<<< HEAD
-
-function renderLogin() {
-  app.innerHTML = `
-    <div class="card" style="max-width:420px;margin:50px auto">
-      <h1>tashixlol panel</h1>
-      <div class="row">
-        <input id="pw" type="password" placeholder="admin password">
-        <button id="btn">login</button>
-      </div>
-    </div>`;
-  const pw = document.getElementById('pw');
-  const go = async () => {
-    try {
-      const r = await fetch('/tashixlol/api/v1/admin/keys', { headers: { 'Authorization': 'Bearer ' + pw.value } });
-      if (r.status === 401) throw new Error('wrong password');
-      localStorage.setItem('tashixlol_admin_pass', pw.value);
-      renderApp();
-    } catch (e) { alert(e.message); }
-  };
-  document.getElementById('btn').onclick = go;
-  pw.onkeydown = e => { if (e.key === 'Enter') go(); };
-}
-
-async function loadKeys() {
-  try {
-    const d = await api('/keys');
-    keys = d.keys || [];
-    renderApp();
-  } catch (e) { alert(e.message); }
-}
-
-async function loadSessions() {
-  try {
-    const d = await api('/sessions');
-    sessions = d.sessions || [];
-    renderApp();
-  } catch (e) { alert(e.message); }
-}
-
-function renderApp() {
-  if (tab === 'keys') loadKeys();
-  if (tab === 'sessions') loadSessions();
-  let body = '';
-  if (tab === 'keys') {
-    body = `
-      <div class="card">
-        <div class="row">
-          <input id="lbl" placeholder="label">
-          <input id="dys" type="number" value="30" style="max-width:80px">
-          <button id="gen">generate key</button>
-          <button class="ghost" id="ref">refresh</button>
-        </div>
-        ${newKey ? `<div class="muted">new key:</div><div class="key-box">${newKey}</div>` : ''}
-      </div>
-      <div class="card" style="overflow-x:auto">
-        <table>
-          <thead><tr><th>id</th><th>key</th><th>label</th><th>hwid</th><th>status</th><th>act</th></tr></thead>
-          <tbody>
-            ${keys.map(k => `
-              <tr>
-                <td>${k.id}</td>
-                <td>${k.key_prefix}-…</td>
-                <td>${k.label || '—'}</td>
-                <td>${k.hwid ? k.hwid.slice(0,10)+'…' : 'unbound'}</td>
-                <td>${k.banned ? '<span class="pill err">banned</span>' : '<span class="pill ok">active</span>'}</td>
-                <td>
-                  <button class="ghost" onclick="act('/keys/${k.id}/${k.banned?'unban':'ban'}')">${k.banned?'unban':'ban'}</button>
-                  <button class="ghost" onclick="act('/keys/${k.id}/reset-hwid')">reset</button>
-                  <button class="danger" onclick="delKey(${k.id})">del</button>
-                </td>
-              </tr>`).join('')}
-          </tbody>
-        </table>
-      </div>`;
-  } else {
-    body = `
-      <div class="card" style="overflow-x:auto">
-        <table>
-          <thead><tr><th>key</th><th>hwid</th><th>ip</th><th>last beat</th></tr></thead>
-          <tbody>
-            ${sessions.map(s => `
-              <tr>
-                <td>${s.key_id}</td>
-                <td>${s.hwid.slice(0,14)}…</td>
-                <td>${s.ip}</td>
-                <td>${new Date(s.last_beat_at).toLocaleString()}</td>
-              </tr>`).join('')}
-          </tbody>
-        </table>
-      </div>`;
-  }
-
-  app.innerHTML = `
-    <h1>tashixlol panel</h1>
-    <div class="tabs">
-      <button class="${tab==='keys'?'active':''}" onclick="setTab('keys')">keys</button>
-      <button class="${tab==='sessions'?'active':''}" onclick="setTab('sessions')">sessions</button>
-      <button class="ghost" style="margin-left:auto" onclick="logout()">logout</button>
-    </div>
-    ${body}`;
-
-  if (tab === 'keys') {
-    document.getElementById('gen').onclick = async () => {
-      try {
-        const d = await api('/keys', { method:'POST', body: JSON.stringify({ label: document.getElementById('lbl').value, days: Number(document.getElementById('dys').value) }) });
-        newKey = d.key;
-        loadKeys();
-      } catch (e) { alert(e.message); }
-    };
-    document.getElementById('ref').onclick = loadKeys;
-  }
-}
-
-window.setTab = t => { tab = t; renderApp(); };
-window.logout = () => { localStorage.removeItem('tashixlol_admin_pass'); renderLogin(); };
-window.act = async p => { try { await api(p, { method:'POST' }); loadKeys(); } catch(e) { alert(e.message); } };
-window.delKey = async id => { if (confirm('delete?')) { try { await api('/keys/'+id, { method:'DELETE' }); loadKeys(); } catch(e){ alert(e.message); } } };
-
-if (getPass()) renderApp(); else renderLogin();
-=======
 function Login({ onLogin }) {
   const [pw, setPw] = useState('');
   const submit = async () => {
@@ -416,7 +257,6 @@ function App() {
   );
 }
 ReactDOM.createRoot(document.getElementById('app')).render(<App/>);
->>>>>>> 08d8404 (tashixlol panel v1)
 </script>
 </body>
 </html>

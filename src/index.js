@@ -242,6 +242,7 @@ app.get('/tashixlol/api/v1/admin/sessions', adminAuth, async (req, res) => {
   } catch (e) { res.status(500).json({ ok: false, error: 'server_error' }); }
 });
 
+require('./ipa_routes').registerIpaRoutes(app, { adminAuth });
 app.use('/admin', express.static(path.join(__dirname, '..', 'admin')));
 app.get('/', (req, res) => res.redirect('/admin'));
 

@@ -305,6 +305,99 @@ function SessionsTab() {
     </div>
   );
 }
+
+function IpaTab() {
+  const [ipas, setIpas] = useState([]);
+  const [msg, setMsg] = useState('');
+  const [form, setForm] = useState({
+    name: '', version: '', bundle_id: 'com.tashixlol.menu',
+    download_url: '', filename: '', size_bytes: 0,
+    features: { esp: true, misc: true, aimbot: true, headshot: true }
+  });
+
+  const load = () => {
+    api('/ipa').then(d => setIpas(d.ipas || [])).catch(e => setMsg(e.message));
+  };
+  useEffect(() => { load(); }, []);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    try {
+      setMsg('');
+      const features = Object.keys(form.features).filter(k => form.features[k]);
+      await api('/ipa', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: form.name,
+          version: form.version,
+          bundle_id: form.bundle_id,
+          download_url: form.download_url,
+          filename: form.filename,
+          size_bytes: form.size_bytes,
+          features
+        })
+      });
+      setForm({ ...form, name: '', version: '', download_url: '', filename: '', size_bytes: 0 });
+      setMsg('Saved IPA entry.');
+      load();
+    } catch (err) {
+      setMsg(err.message);
+    }
+  };
+
+  const del = async (id) => {
+    if (!confirm('Delete IPA ' + id + '?')) return;
+    try {
+      await api('/ipa/' + id, { method: 'DELETE' });
+      load();
+    } catch (err) {
+      setMsg(err.message);
+    }
+  };
+
+  return (
+    <div>
+      {msg && <p>{msg}</p>}
+      <form onSubmit={submit} style={{marginBottom: '16px', display: 'grid', gap: '8px', maxWidth: '480px'}}>
+        <input placeholder="Name" value={form.name} onChange={e=>setForm({...form, name:e.target.value})} required />
+        <input placeholder="Version (e.g. 1.0)" value={form.version} onChange={e=>setForm({...form, version:e.target.value})} required />
+        <input placeholder="Bundle ID" value={form.bundle_id} onChange={e=>setForm({...form, bundle_id:e.target.value})} />
+        <input placeholder="Download URL (direct .ipa link)" value={form.download_url} onChange={e=>setForm({...form, download_url:e.target.value})} />
+        <div style={{display: 'flex', gap: '12px', flexWrap: 'wrap'}}>
+          {['esp','misc','aimbot','headshot'].map(f => (
+            <label key={f}>
+              <input type="checkbox" checked={form.features[f]} onChange={e=>setForm({...form, features:{...form.features, [f]: e.target.checked}})} /> {f}
+            </label>
+          ))}
+        </div>
+        <button type="submit">Save IPA</button>
+      </form>
+
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Name</th><th>Version</th><th>Features</th><th>Updated</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          {ipas.map(ipa => (
+            <tr key={ipa.id}>
+              <td>{ipa.id}</td>
+              <td>{ipa.name}</td>
+              <td>{ipa.version}</td>
+              <td>{(ipa.features||[]).join(', ')}</td>
+              <td>{ipa.updated_at}</td>
+              <td>
+                <a href={'/tashixlol/api/v1/ipa/download/' + ipa.id} target="_blank" rel="noreferrer">download</a>{' '}
+                <button onClick={()=>del(ipa.id)}>del</button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function App() {
   const [authed, setAuthed] = useState(!!localStorage.getItem('tashixlol_admin_pass'));
   const [tab, setTab] = useState('keys');
@@ -315,9 +408,10 @@ function App() {
       <div className="tabs">
         <button className={tab==='keys'?'active':''} onClick={()=>setTab('keys')}>keys</button>
         <button className={tab==='sessions'?'active':''} onClick={()=>setTab('sessions')}>sessions</button>
+        <button className={tab==='ipa'?'active':''} onClick={()=>setTab('ipa')}>IPA</button>
         <button className="ghost" style={{marginLeft:'auto'}} onClick={()=>{ localStorage.removeItem('tashixlol_admin_pass'); location.reload(); }}>logout</button>
       </div>
-      {tab==='keys' ? <KeysTab/> : <SessionsTab/>}
+      {tab==='keys' ? <KeysTab/> : tab==='sessions' ? <SessionsTab/> : <IpaTab/>}
     </>
   );
 }

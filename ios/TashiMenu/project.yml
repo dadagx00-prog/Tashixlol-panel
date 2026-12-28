@@ -1,0 +1,21 @@
+name: TashiMenu
+options:
+  bundleIdPrefix: com.tashixlol
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  TashiMenu:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tashixlol.menu
+        PRODUCT_NAME: TashiMenu
+        INFOPLIST_FILE: Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
+        TARGETED_DEVICE_FAMILY: "1,2"
